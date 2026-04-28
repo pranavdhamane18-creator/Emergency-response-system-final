@@ -2,7 +2,7 @@
 // Uses the Gemini 2.0 Flash model via REST API (free tier)
 
 const GEMINI_API_KEY = 'AIzaSyAgk2XDx9z4XkYwM4zoQVybFAFACvg3CUI';
-const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
 /**
  * Generates AI-powered emergency survival instructions using Google Gemini.
