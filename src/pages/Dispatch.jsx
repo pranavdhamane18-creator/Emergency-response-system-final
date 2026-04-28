@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { ShieldAlert, Activity, Wifi } from 'lucide-react';
+import { ShieldAlert, Activity, Wifi, Trash2 } from 'lucide-react';
 
 // Flashing red radar icon for active emergencies
 const emergencyIcon = L.divIcon({
@@ -48,9 +48,20 @@ export default function Dispatch() {
       console.error("Dispatch listener error:", error);
       setIsConnected(false);
     });
-
     return () => unsub();
   }, []);
+
+  const clearAllSignals = async () => {
+    if (!window.confirm("WARNING: This will permanently delete all active emergency signals from the global database. Proceed?")) return;
+    
+    try {
+      const snap = await getDocs(collection(db, "active_emergencies"));
+      const deletePromises = snap.docs.map(d => deleteDoc(doc(db, "active_emergencies", d.id)));
+      await Promise.all(deletePromises);
+    } catch (e) {
+      console.error("Error clearing signals:", e);
+    }
+  };
 
   return (
     <div style={{ height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', backgroundColor: '#0f172a', color: 'white' }}>
@@ -76,8 +87,17 @@ export default function Dispatch() {
       <div style={{ flex: 1, display: 'flex' }}>
         
         {/* Sidebar Log */}
-        <div style={{ width: '350px', backgroundColor: '#1e293b', borderRight: '1px solid rgba(255,255,255,0.1)', padding: '1rem', overflowY: 'auto' }}>
-          <h3 style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', marginBottom: '1rem', color: '#94a3b8' }}>INCOMING SIGNALS</h3>
+        <div style={{ width: '350px', backgroundColor: '#1e293b', borderRight: '1px solid rgba(255,255,255,0.1)', padding: '1rem', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
+            <h3 style={{ margin: 0, color: '#94a3b8' }}>INCOMING SIGNALS</h3>
+            <button 
+              onClick={clearAllSignals}
+              style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem' }}
+              title="Clear Signal History"
+            >
+              <Trash2 size={14} /> Clear
+            </button>
+          </div>
           
           {emergencies.length === 0 ? (
             <div style={{ color: '#64748b', textAlign: 'center', marginTop: '2rem', fontStyle: 'italic' }}>No active emergencies</div>
